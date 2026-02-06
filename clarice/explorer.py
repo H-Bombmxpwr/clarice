@@ -81,6 +81,26 @@ def query_masters(uci_moves: list[str], level: int) -> dict | None:
     }
 
 
+def query_opening_name(uci_moves: list[str]) -> str | None:
+    """Query the masters DB just to get the opening name for the current position."""
+    params = {}
+    if uci_moves:
+        params["play"] = ",".join(uci_moves)
+
+    try:
+        resp = requests.get(MASTERS_URL, params=params, timeout=5)
+        resp.raise_for_status()
+        data = resp.json()
+    except (requests.RequestException, ValueError) as e:
+        log.warning("Opening name query failed: %s", e)
+        return None
+
+    opening_obj = data.get("opening")
+    if opening_obj:
+        return opening_obj.get("name")
+    return None
+
+
 def query_masters_alternatives(uci_moves: list[str], top_n: int = 4) -> list[dict]:
     """Get the top N moves from the masters DB for a position.
 

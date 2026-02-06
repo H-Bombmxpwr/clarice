@@ -7,7 +7,7 @@ import chess
 import berserk
 
 from clarice.engine import Engine
-from clarice.explorer import query_masters_alternatives
+from clarice.explorer import query_masters_alternatives, query_opening_name
 from clarice.game_session import GameSession
 from clarice.move_picker import MovePicker
 from clarice.coach import parse_command
@@ -115,6 +115,10 @@ class ClariceBot:
                     if session.board.is_game_over():
                         continue
 
+                    # After any new move, check if we've entered a named variation
+                    if new_count > old_count:
+                        self._announce_variation(session)
+
                     if session.is_bot_turn:
                         # Opponent just moved — show alternatives for their move
                         if new_count > old_count:
@@ -160,11 +164,8 @@ class ClariceBot:
             log.error("Failed to make move %s in game %s: %s",
                       uci_str, session.game_id, e)
             return
-        # Announce the variation if the masters DB identified one
-        if opening_name:
-            msg = session.coach.variation_message(opening_name)
-            if msg:
-                self._send_chat(session.game_id, msg)
+        # Check if our move entered a new named variation
+        self._announce_variation(session)
         # After our move, send a hint for the opponent
         self._send_hint_after_our_move(session)
 
@@ -193,6 +194,16 @@ class ClariceBot:
         elif action.kind == "help":
             msg = session.coach.help_message()
             self._send_chat(session.game_id, msg)
+
+    def _announce_variation(self, session: GameSession):
+        """Query masters DB for the current opening name and announce if new."""
+        if not session.uci_moves:
+            return
+        name = query_opening_name(session.uci_moves)
+        if name:
+            msg = session.coach.variation_message(name)
+            if msg:
+                self._send_chat(session.game_id, msg)
 
     def _send_alternatives(self, session: GameSession):
         """After the opponent moves, show what masters played in that position."""

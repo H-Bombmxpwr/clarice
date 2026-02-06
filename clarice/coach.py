@@ -71,12 +71,19 @@ class Coach:
         """Return a list of intro messages tailored to bot color."""
         self._mark_sent()
         color = "White" if bot_is_white else "Black"
-        msgs = [f"Hi! I'm Clarice. I'm playing {color}. Rating: {strength}."]
+        msgs = [f"Hi! I'm Clarice. I'm playing {color}. Current rating: {strength}."]
         if bot_is_white:
-            msgs.append("Pick my opening: type 'kid' or 'caro'")
+            msgs.append(
+                "What opening do you want me to play? "
+                "'kid' (King's Indian) or 'caro' (Caro-Kann)"
+            )
         else:
-            msgs.append("Pick my opening: type 'english'")
-        msgs.append("Commands: a number like 1800 to set rating, 'hints on', 'help'")
+            msgs.append(
+                "What defense do you want me to play? "
+                "'english' (English Opening)"
+            )
+        msgs.append("Set my rating: 1000, 1400, 1800, 2000, 2200, 2400, 2600, or 2800")
+        msgs.append("Other commands: 'hints on', 'hints off', 'help'")
         msgs.append("I won't move until you pick an opening. Just type it in chat!")
         return [self._truncate(m) for m in msgs]
 
